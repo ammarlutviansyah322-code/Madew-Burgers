@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MadewBurger's - Premium Burger & Delivery</title>
+    
+    <style>
+        :root {
+            --bg: #0f1115;
+            --bg2: #171b23;
+            --card: rgba(255, 255, 255, 0.08);
+            --orange: #ff8a1f;
+            --orange2: #ffb15e;
+            --green: #22c55e;
+            --red: #ef4444;
+            --blue: #38bdf8;
+            --text: #f5f7fb;
+            --muted: rgba(245, 247, 251, 0.72);
+            --radius: 24px;
+            --shadow: 0 18px 50px rgba(0,0,0,.35);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Poppins', sans-serif; }
+        body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+        .navbar { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 15px 5%; background: rgba(15, 17, 21, 0.9); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .logo { font-size: 1.5rem; font-weight: 800; }
+        .logo span { color: var(--orange); }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; transition: 0.3s; }
+        .nav-links a:hover { color: var(--orange); }
+
+        .hero { height: 80vh; display: flex; align-items: center; padding: 0 5%; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1600') center/cover; }
+        .hero-content { position: relative; z-index: 2; max-width: 700px; }
+        .hero-badge { background: rgba(255,138,31,0.2); padding: 8px 15px; border-radius: 50px; display: inline-block; margin-bottom: 20px; color: var(--orange2); border: 1px solid var(--orange); }
+        .hero h1 { font-size: 4rem; line-height: 1.1; margin-bottom: 20px; }
+
+        .section { padding: 60px 5%; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+
+        .card { background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; position: relative; }
+        .card:hover { transform: translateY(-10px); border-color: var(--orange); }
+        .card-img { width: 100%; height: 200px; object-fit: cover; }
+        .card-body { padding: 20px; }
+        .card-tag { position: absolute; top: 10px; right: 10px; background: var(--orange); color: #000; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+        .wish-btn { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.5); border: none; color: white; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .wish-btn.active { color: var(--red); background: white; }
+
+        .btn { padding: 12px 24px; border-radius: 12px; border: none; cursor: pointer; font-weight: 700; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--orange); color: #000; }
+        .btn-outline { background: transparent; border: 1px solid var(--orange); color: var(--orange); }
+        .btn-ghost { background: rgba(255,255,255,0.05); color: #fff; }
+        .full { width: 100%; justify-content: center; }
+
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal.show { display: flex; }
+        .modal-card { background: var(--bg2); width: 100%; max-width: 600px; border-radius: 30px; padding: 30px; max-height: 90vh; overflow-y: auto; position: relative; border: 1px solid rgba(255,255,255,0.1); }
+        .close-btn { position: absolute; top: 20px; right: 20px; font-size: 2rem; background: none; border: none; color: var(--muted); cursor: pointer; }
+
+        .price-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .color-red { color: var(--red); }
+        .hidden { display: none !important; }
+        .promo-box { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 15px; border: 1px dashed rgba(255,255,255,0.2); }
+        .promo-row { display: flex; gap: 10px; margin-top: 8px; }
+        .promo-row input { flex: 1; background: #000; border: 1px solid #333; color: #fff; padding: 10px; border-radius: 10px; }
+
+        #delivery-map { height: 350px; border-radius: 20px; margin-top: 15px; }
+        .delivery-card { max-width: 1000px; }
+        .delivery-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+        .info-panel { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; margin-bottom: 10px; }
+        .progress-bar { height: 10px; background: #333; border-radius: 10px; overflow: hidden; margin-top: 10px; }
+        #progress-fill { height: 100%; background: var(--orange); width: 0%; transition: 0.3s; }
+
+        .history-item { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; margin-bottom: 10px; border-left: 4px solid var(--orange); }
+
+        .motor-marker { font-size: 2rem; }
+
+        @media (max-width: 768px) {
+            .delivery-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2.5rem; }
+            .navbar { flex-direction: column; gap: 10px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <nav class="navbar">
+        <div class="logo">Madew<span>Burger's</span></div>
+        <div class="nav-links">
+            <a href="#">Beranda</a>
+            <a href="#menu">Menu</a>
+            <a href="#" id="wishlist-link">Wishlist ❤️</a>
+            <a href="#" id="history-link" class="hidden">Riwayat</a>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-outline" id="auth-btn">Login</button>
+            <button class="btn btn-primary" id="cart-btn">
+                🛒 <span id="cart-count">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-badge">🍔 Burger Premium No. 1 di Kota</div>
+            <h1>Nikmati burger premium, minuman segar.</h1>
+            <p>Pengalaman pesan yang simpel, cepat, dan enak dilihat langsung dari dapur kami ke depan pintu rumahmu.</p>
+            <div class="hero-buttons">
+                <a href="#menu" class="btn btn-primary">Lihat Menu</a>
+                <button class="btn btn-ghost" id="open-login-from-hero">Masuk Sekarang 🏷️</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="promo-banner">
+            <div class="promo-icon">🎁</div>
+            <div class="promo-content">
+                <h3>Promo Spesial!</h3>
+                <p>Pakai kode <strong>MADEW1234</strong> untuk diskon 5% atau <strong>FREESHIP</strong> untuk Gratis Ongkir!</p>
+            </div>
+        </div>
+
+        <div class="section-head" id="menu">
+            <h2>Menu Makanan</h2>
+            <p>Pilihan burger favorit yang bikin lapar makin jadi.</p>
+        </div>
+        <div class="grid" id="food-container"></div>
+
+        <div class="section-head" style="margin-top: 60px;">
+            <h2>Menu Minuman</h2>
+            <p>Teman terbaik buat burger kamu.</p>
+        </div>
+        <div class="grid" id="drink-container"></div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="section-head">
+            <h2>Rating Pelanggan</h2>
+            <p>Ulasan asli dari mereka yang sudah mencoba.</p>
+        </div>
+        <div class="ratings-grid" id="ratings-container"></div>
+    </section>
+
+    <div class="modal" id="cart-modal"><div class="modal-card"><div class="modal-header"><h2>Keranjang Belanja 🛒</h2><button class="close-btn" id="close-cart">×</button></div><div id="cart-items-list" class="order-content"></div><div class="promo-box" style="margin-top:20px;"><label>Punya Voucher?</label><div class="promo-row"><input type="text" id="cart-promo-input" placeholder="MADEW1234 atau FREESHIP"><button class="btn btn-outline" id="apply-cart-promo">Gunakan</button></div><small id="cart-promo-status"></small></div><div class="total-box" style="margin-top:20px;"><div class="price-row"><span>Subtotal:</span> <span id="cart-subtotal">Rp 0</span></div><div class="price-row"><span>Ongkir:</span> <span id="cart-shipping">Rp 0</span></div><div class="price-row color-red hidden" id="cart-discount-row"><span>Diskon:</span> <span id="cart-discount">-Rp 0</span></div><hr style="opacity:0.1; margin:10px 0;"><div class="price-row"><strong>Total Akhir:</strong> <strong id="cart-total-price">Rp 0</strong></div></div><div class="hero-buttons" style="margin-top:20px;"><button class="btn btn-primary full" id="checkout-btn">Lanjut Pembayaran</button></div></div></div>
+    <div class="modal" id="wishlist-modal"><div class="modal-card"><div class="modal-header"><h2>Wishlist Saya ❤️</h2><button class="close-btn" id="close-wishlist">×</button></div><div class="grid" id="wishlist-container"></div></div></div>
+    <div class="modal" id="auth-modal"><div class="modal-card" style="max-width:400px"><div class="auth-icon">🔐</div><h2>Masuk ke Madew Burger's</h2><p class="modal-subtitle">Login dulu biar bisa pesan dan lihat riwayat.</p><div class="form-group"><label>Username</label><input type="text" id="username" placeholder="Masukkan username"></div><div class="form-group"><label>Password</label><input type="password" id="password" placeholder="Masukkan password"></div><button class="btn btn-primary full" id="login-submit">Login Sekarang</button><button class="btn btn-ghost full" style="margin-top:10px" id="close-auth">Batal</button></div></div>
+    <div class="modal" id="order-modal"><div class="modal-card"><div class="modal-header"><h2>Konfirmasi Pembayaran</h2><button class="close-btn" id="close-order">×</button></div><div class="order-content"><div class="form-group"><label>Metode Pembayaran</label><div class="pay-methods"><label class="pay-option"><input type="radio" name="payment-method" value="Cash" checked> Cash</label><label class="pay-option"><input type="radio" name="payment-method" value="QRIS"> QRIS</label></div></div><div class="qris-box hidden" id="qris-box"><div class="qris-preview"><img id="qris-image" alt="QRIS"></div><p class="qris-note">Silahkan scan dan upload bukti transfer.</p><input type="file" id="payment-proof" accept="image/*"></div><div class="total-box"><span>Total yang harus dibayar</span><h2 id="final-checkout-price">Rp 0</h2></div><div class="hero-buttons"><button class="btn btn-primary" id="confirm-order-btn">Bayar & Kirim Pesanan</button><button class="btn btn-ghost" id="cancel-order-btn">Batal</button></div></div></div></div>
+    <div class="modal" id="delivery-modal"><div class="modal-card delivery-card"><div class="delivery-top"><div class="delivery-status"><div class="delivery-badge" id="delivery-stage">Menghubungkan satelit...</div><h4 id="delivery-title">Mencari Kurir Terdekat</h4><p id="delivery-desc">Tunggu sebentar, kami sedang memproses rute terbaik.</p><p id="delivery-status-text">Menyiapkan pesanan</p></div><div class="courier-card"><div class="courier-avatar">🛵</div><div><div class="courier-name" id="courier-name">-</div><div class="courier-meta" id="courier-meta">-</div><div class="courier-plate" id="courier-plate">-</div></div></div></div><div class="delivery-grid"><div class="delivery-map-wrap"><div id="delivery-map"></div></div><div class="delivery-info"><div class="info-panel"><span>Tujuan</span><strong id="destination-address">...</strong></div><div class="info-panel"><span>Jarak</span><strong id="route-distance">-</strong></div><div class="info-panel"><span>Estimasi</span><strong id="route-eta">-</strong></div><div class="progress-wrap"><div class="progress-header"><strong>Progres</strong><span id="progress-text">0%</span></div><div class="progress-bar"><div id="progress-fill"></div></div></div></div></div></div></div>
+    <div class="modal" id="rating-modal"><div class="modal-card"><h2>Beri Penilaian</h2><div class="rating-delivery-summary" id="rating-summary"></div><div class="rating-grid"><div class="rating-block"><h3>Rating Resto</h3><span id="restaurant-stars-label">0/5</span><div class="star-row" data-rating-group="restaurant"></div><select id="restaurant-feedback-preset" class="select-input"><option value="Makanannya enak dan hangat">Makanannya enak dan hangat</option><option value="Porsinya pas">Porsinya pas</option></select></div><div class="rating-block"><h3>Rating Kurir</h3><span id="driver-stars-label">0/5</span><div class="star-row" data-rating-group="driver"></div><select id="driver-feedback-preset" class="select-input"><option value="Driver ramah">Driver ramah</option><option value="Cepat sampai">Cepat sampai</option></select></div></div><button class="btn btn-primary full" id="submit-rating-btn">Simpan & Selesai</button></div></div>
+    <div class="modal" id="history-modal"><div class="modal-card"><div class="modal-header"><h2>Riwayat Pesanan</h2><button class="close-btn" id="close-history">×</button></div><div id="history-list" class="history-list"></div><button class="btn btn-ghost full" id="close-history-btn">Tutup</button></div></div>
+    <div class="modal" id="receipt-modal"><div class="modal-card"><h2>Kuitansi Pesanan</h2><div id="receipt-detail"></div><button class="btn btn-primary full" id="close-receipt-btn">Tutup</button></div></div>
+
+    <footer class="footer" style="padding: 40px 5%; text-align: center; background: #0b0d12; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.05);">
+        © 2026 Madew Burger's. All rights reserved. 🍔
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        const PROMO_CODE = 'MADEW1234';
+const PROMO_DISCOUNT = 0.15;
+const PROMO_MIN_SUBTOTAL = 200000;
+
+const SHIPPING_VOUCHER_CODE = 'ONGKIR10';
+const SHIPPING_VOUCHER_LABEL = 'Voucher Ongkir 10K';
+
+const DELIVERY_COOKING_MS = 10000; // 10 detik sesuai request
+const DELIVERY_PICKUP_MS = 1000; // 1 detik driver ambil
+const DELIVERY_MIN_DURATION = 40000; // Biar ga kelamaan (40-80 detik aja cukup realistis buat liat ikon belok-belok)
+const DELIVERY_MAX_DURATION = 80000;
+
+const RESTO_COORD = { lat: -6.3066928, lng: 106.756146 }; // Ciputat
+// Fallback kalo GPS terlalu jauh, paksa ke sekitar Ciputat (misal Pamulang) biar rute di OSRM pasti jalan
+const FALLBACK_COORD = { lat: -6.342129, lng: 106.738327 }; 
+
+const qrisDummy = 'https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=MadewBurger%20QRIS%20Demo%20Only';
+
+const foodMenu = [
+  { name: 'Madew Classic Burger', desc: 'Beef patty juicy, cheese leleh, saus spesial.', price: 28000, tag: 'Best Seller', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80' },
+  { name: 'Double Meat Beast', desc: 'Dua patty, lebih tebal, lebih puas.', price: 42000, tag: 'Premium', img: 'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?auto=format&fit=crop&w=900&q=80' },
+  { name: 'Spicy Chicken Burger', desc: 'Ayam crispy pedas dengan saus rahasia.', price: 30000, tag: 'Spicy', img: 'https://images.unsplash.com/photo-1606149059549-6042addafc5a?auto=format&fit=crop&w=900&q=80' },
+  { name: 'Cheese Overload', desc: 'Buat kamu yang suka keju melimpah.', price: 35000, tag: 'Cheesy', img: 'https://images.unsplash.com/photo-1550317138-10000687a72b?auto=format&fit=crop&w=900&q=80' },
+  { name: 'BBQ Tower Burger', desc: 'Burger tinggi dengan aroma BBQ khas.', price: 39000, tag: 'Signature', img: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=900&q=80' },
+  { name: 'Mini Burger Combo', desc: 'Cocok buat snack sore yang mengenyangkan.', price: 22000, tag: 'Combo', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80' }
+];
+
+const drinkMenu = [
+  { name: 'Iced Lemon Tea', desc: 'Segar, manis, dan ringan diminum.', price: 12000, tag: 'Fresh', img: 'https://images.unsplash.com/photo-1575596510825-f748919a2bf7?auto=format&fit=crop&w=900&q=80' },
+  { name: 'Chocolate Float', desc: 'Cokelat creamy dengan soda lembut.', price: 18000, tag: 'Sweet', img: 'https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=900&q=80' },
+  { name: 'Strawberry Smoothie', desc: 'Lembut, dingin, dan fruity.', price: 17000, tag: 'Fruity', img: 'https://images.unsplash.com/photo-1497534446932-c925b458314e?auto=format&fit=crop&w=900&q=80' },
+  { name: 'Mineral Water', desc: 'Pilihan simple untuk menemani makan.', price: 8000, tag: 'Simple', img: 'https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=900&q=80' }
+];
+
+const ratingsData = [
+  { name: 'Zaky', stars: 5, text: 'Burger-nya enak banget, sausnya khas. Tempatnya terlihat premium.' },
+  { name: 'Ammar', stars: 5, text: 'Order modalnya rapi, pembayaran QRIS juga jelas. Mantap buat demo sekolah.' },
+  { name: 'Matthew', stars: 4, text: 'Menu minumannya segar. Desain websitenya enak dilihat dan modern.' },
+  { name: 'Agus', stars: 5, text: 'Riwayat pesanan bekerja bagus, popup login/logout-nya juga keren.' }
+];
+
+const driverFirstNames = ['Rizky', 'Bima', 'Daffa', 'Nanda', 'Fauzan', 'Akbar', 'Raka', 'Bagas', 'Reza', 'Arga'];
+const driverLastNames = ['Ramadhan', 'Saputra', 'Pratama', 'Hidayat', 'Maulana', 'Putra', 'Wibowo', 'Santoso', 'Kurniawan', 'Firmansyah'];
+const bikes = ['Honda Beat', 'Yamaha Mio', 'Honda Vario', 'Yamaha FreeGo', 'Honda Scoopy', 'Suzuki Nex'];
+
+const STORAGE = {
+  loggedIn: 'madew_logged_in',
+  username: 'madew_username',
+  orders: 'madew_orders',
+  cart: 'madew_cart',
+  shipVoucher: 'madew_ship_voucher',
+  itemPromo: 'madew_item_promo'
+};
+
+const state = {
+  loggedIn: localStorage.getItem(STORAGE.loggedIn) === 'true',
+  currentUser: localStorage.getItem(STORAGE.username) || '',
+  cart: safeParse(localStorage.getItem(STORAGE.cart), []),
+  orders: safeParse(localStorage.getItem(STORAGE.orders), []),
+  promoApplied: localStorage.getItem(STORAGE.itemPromo) === PROMO_CODE,
+  promoCode: localStorage.getItem(STORAGE.itemPromo) || '',
+  shippingVoucher: localStorage.getItem(STORAGE.shipVoucher) === SHIPPING_VOUCHER_CODE ? SHIPPING_VOUCHER_CODE : '',
+  shippingEstimate: null,
+  shippingBase: 0,
+  shippingDiscount: 0,
+  shippingFinal: 0,
+  reviewTargetId: null,
+  reviewDraft: { restaurant: 0, driver: 0 }
+};
+
+let map = null;
+let routeLine = null;
+let courierMarker = null;
+let restoMarker = null;
+let homeMarker = null;
+let deliveryRAF = null;
+let deliveryAnimationRunning = false;
+let deliveryRoute = [];
+let deliveryDuration = 60000;
+let deliveryDestination = null;
+let deliveryDriver = null;
+let deliveryGps = null;
+
+const el = (id) => document.getElementById(id);
+
+function safeParse(value, fallback) {
+  try {
+    return value ? JSON.parse(value) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function escapeHTML(str = '') {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function clamp(num, min, max) {
+  return Math.min(max, Math.max(min, num));
+}
+
+function formatPrice(n) {
+  return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function tapFx(node) {
+  if (!node) return;
+  node.classList.remove('btn-tap');
+  void node.offsetWidth;
+  node.classList.add('btn-tap');
+  setTimeout(() => node.classList.remove('btn-tap'), 220);
+}
+
+function showToast(message, type = 'success') {
+  const wrap = el('toast-container');
+  if (!wrap) return;
+
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  wrap.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(20px)';
+    toast.style.transition = 'all .25s ease';
+    setTimeout(() => toast.remove(), 260);
+  }, 2400);
+}
+
+function openModal(modalId) {
+  const node = el(modalId);
+  if (node) {
+    node.classList.add('show');
+    document.body.classList.add('modal-open');
+  }
+}
+
+function closeModal(modalId) {
+  const node = el(modalId);
+  if (node) node.classList.remove('show');
+
+  if (modalId === 'delivery-modal') {
+    deliveryAnimationRunning = false;
+    if (deliveryRAF) cancelAnimationFrame(deliveryRAF);
+  }
+
+  const stillOpen = document.querySelector('.modal.show');
+  if (!stillOpen) document.body.classList.remove('modal-open');
+}
+
+window.closeModal = closeModal;
+window.openModal = openModal;
+
+function saveState() {
+  localStorage.setItem(STORAGE.cart, JSON.stringify(state.cart));
+  localStorage.setItem(STORAGE.orders, JSON.stringify(state.orders));
+
+  if (state.loggedIn) {
+    localStorage.setItem(STORAGE.loggedIn, 'true');
+    localStorage.setItem(STORAGE.username, state.currentUser);
+  } else {
+    localStorage.removeItem(STORAGE.loggedIn);
+    localStorage.removeItem(STORAGE.username);
+  }
+
+  if (state.promoApplied) localStorage.setItem(STORAGE.itemPromo, state.promoCode);
+  else localStorage.removeItem(STORAGE.itemPromo);
+
+  if (state.shippingVoucher === SHIPPING_VOUCHER_CODE) {
+    localStorage.setItem(STORAGE.shipVoucher, state.shippingVoucher);
+  } else {
+    localStorage.removeItem(STORAGE.shipVoucher);
+  }
+}
+
+function buildItem(type, index) {
+  const source = type === 'food' ? foodMenu : drinkMenu;
+  const item = source[index];
+  return { type, index, name: item.name, price: item.price, img: item.img };
+}
+
+function findCartIndex(type, index) {
+  return state.cart.findIndex((x) => x.type === type && x.index === index);
+}
+
+function addToCart(type, index, qty = 1) {
+  const existingIndex = findCartIndex(type, index);
+  if (existingIndex >= 0) state.cart[existingIndex].qty += qty;
+  else state.cart.push({ ...buildItem(type, index), qty });
+
+  saveState();
+  updateCartBadge();
+  renderCart();
+  showToast('Masuk ke cart.', 'success');
+}
+
+function updateCartBadge() {
+  const badge = el('cart-count');
+  if (!badge) return;
+  const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
+  badge.textContent = String(count);
+  badge.style.display = count > 0 ? 'inline-flex' : 'none';
+}
+
+function cardTemplate(item, index, type) {
+  return `
+    <div class="card">
+      <img class="card-img" src="${item.img}" alt="${escapeHTML(item.name)}">
+      <div class="card-body">
+        <div class="tag">${escapeHTML(item.tag)}</div>
+        <h3 class="card-title">${escapeHTML(item.name)}</h3>
+        <p class="card-desc">${escapeHTML(item.desc)}</p>
+        <div class="card-meta">
+          <div class="price">${formatPrice(item.price)}</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-soft full" data-add-cart data-type="${type}" data-index="${index}">Tambah ke Cart</button>
+          <button class="btn btn-primary full" data-buy-now data-type="${type}" data-index="${index}">Pesan Sekarang</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderMenu() {
+  const foodContainer = el('food-container');
+  const drinkContainer = el('drink-container');
+  if (!foodContainer || !drinkContainer) return;
+
+  foodContainer.innerHTML = foodMenu.map((item, index) => cardTemplate(item, index, 'food')).join('');
+  drinkContainer.innerHTML = drinkMenu.map((item, index) => cardTemplate(item, index, 'drink')).join('');
+
+  document.querySelectorAll('[data-add-cart]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tapFx(btn);
+      addToCart(btn.dataset.type, Number(btn.dataset.index), 1);
+    });
+  });
+
+  document.querySelectorAll('[data-buy-now]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tapFx(btn);
+      addToCart(btn.dataset.type, Number(btn.dataset.index), 1);
+      openCartModal();
+    });
+  });
+}
+
+function renderRatings() {
+  const wrap = el('ratings-container');
+  if (!wrap) return;
+
+  wrap.innerHTML = ratingsData.map((r) => `
+    <div class="rating-card">
+      <div class="rating-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
+      <div class="rating-name">${escapeHTML(r.name)}</div>
+      <div class="rating-text">${escapeHTML(r.text)}</div>
+    </div>
+  `).join('');
+}
+
+function updateAuthUI() {
+  const authBtn = el('auth-btn');
+  const historyLink = el('history-link');
+  const userBadge = el('user-badge');
+
+  if (authBtn) authBtn.textContent = state.loggedIn ? 'Logout' : 'Login';
+  if (historyLink) historyLink.classList.toggle('hidden', !state.loggedIn);
+  if (userBadge) userBadge.textContent = state.loggedIn ? `Hi, ${state.currentUser}` : 'Guest';
+}
+
+function login() {
+  const username = el('username')?.value.trim();
+  const password = el('password')?.value.trim();
+
+  if (!username || !password) {
+    showToast('Isi username dan password dulu.', 'error');
+    return;
+  }
+
+  state.loggedIn = true;
+  state.currentUser = username;
+  saveState();
+  updateAuthUI();
+  closeModal('auth-modal');
+  showToast(`Login berhasil, ${username}!`, 'success');
+}
+
+function logout() {
+  state.loggedIn = false;
+  state.currentUser = '';
+  saveState();
+  updateAuthUI();
+  showToast('Logout berhasil.', 'success');
+}
+
+function getCartSubtotal() {
+  return state.cart.reduce((sum, item) => {
+    const source = item.type === 'food' ? foodMenu : drinkMenu;
+    const price = source[item.index]?.price || item.price || 0;
+    return sum + price * item.qty;
+  }, 0);
+}
+
+function getDiscountAmount() {
+  const subtotal = getCartSubtotal();
+  return state.promoApplied ? Math.round(subtotal * PROMO_DISCOUNT) : 0;
+}
+
+function estimateShippingByDistance(distanceKm) {
+  const km = Math.max(0, distanceKm || 0);
+  if (km <= 2) return 7000;
+  if (km <= 5) return 10000;
+  if (km <= 8) return 14000;
+  if (km <= 12) return 17000;
+  return Math.round(17000 + (km - 12) * 1800);
+}
+
+function calculateShippingDiscount(baseShipping) {
+  const shipping = Math.max(0, baseShipping || 0);
+  if (state.shippingVoucher !== SHIPPING_VOUCHER_CODE) return 0;
+  return Math.min(10000, shipping);
+}
+
+function applyShippingVoucher(codeRaw) {
+  const code = String(codeRaw || '').trim().toUpperCase();
+
+  if (!code) {
+    state.shippingVoucher = '';
+    saveState();
+    renderCart();
+    showToast('Voucher ongkir dihapus.', 'success');
+    return;
+  }
+
+  if (code !== SHIPPING_VOUCHER_CODE) {
+    state.shippingVoucher = '';
+    saveState();
+    renderCart();
+    showToast('Voucher ongkir tidak valid.', 'error');
+    return;
+  }
+
+  state.shippingVoucher = SHIPPING_VOUCHER_CODE;
+  saveState();
+  renderCart();
+  showToast(`Voucher ongkir aktif: ${SHIPPING_VOUCHER_LABEL}.`, 'success');
+}
+
+function updatePromoStatus() {
+  const promoStatus = el('promo-status');
+  if (!promoStatus) return;
+
+  const subtotal = getCartSubtotal();
+  const eligible = subtotal >= PROMO_MIN_SUBTOTAL;
+
+  if (state.promoApplied) {
+    promoStatus.textContent = `Promo aktif: ${PROMO_CODE} (diskon 15%)`;
+  } else {
+    promoStatus.textContent = eligible
+      ? `Tidak ada promo aktif. Minimal pembelian ${formatPrice(PROMO_MIN_SUBTOTAL)} untuk pakai promo.`
+      : `Subtotal belum mencapai minimal ${formatPrice(PROMO_MIN_SUBTOTAL)} untuk pakai promo.`;
+  }
+}
+
+function applyPromoCode() {
+  const input = el('promo-code')?.value.trim().toUpperCase();
+  const subtotal = getCartSubtotal();
+
+  if (!input) {
+    state.promoApplied = false;
+    state.promoCode = '';
+    saveState();
+    updatePromoStatus();
+    renderCart();
+    showToast('Kode promo dikosongkan.', 'info');
+    return;
+  }
+
+  if (subtotal < PROMO_MIN_SUBTOTAL) {
+    state.promoApplied = false;
+    state.promoCode = '';
+    saveState();
+    updatePromoStatus();
+    renderCart();
+    showToast(`Minimal pembelian ${formatPrice(PROMO_MIN_SUBTOTAL)} untuk pakai kode promo.`, 'error');
+    return;
+  }
+
+  if (input === PROMO_CODE) {
+    state.promoApplied = true;
+    state.promoCode = input;
+    saveState();
+    updatePromoStatus();
+    renderCart();
+    showToast('Kode promo valid. Diskon 15% sudah diterapkan.', 'success');
+    return;
+  }
+
+  state.promoApplied = false;
+  state.promoCode = '';
+  saveState();
+  updatePromoStatus();
+  renderCart();
+  showToast('Kode promo tidak valid.', 'error');
+}
+
+function renderCart() {
+  const list = el('cart-items');
+  const empty = el('cart-empty');
+  const subtotalEl = el('cart-subtotal');
+  const itemDiscountEl = el('cart-item-discount');
+  const shippingBaseEl = el('cart-shipping-base');
+  const shippingVoucherEl = el('cart-shipping-voucher');
+  const grandTotalEl = el('cart-grand-total');
+  const shipVoucherText = el('ship-voucher-text');
+  const shipVoucherBadge = el('ship-voucher-badge');
+  const promoBadge = el('promo-badge');
+
+  const subtotal = getCartSubtotal();
+
+  if (state.promoApplied && subtotal < PROMO_MIN_SUBTOTAL) {
+    state.promoApplied = false;
+    state.promoCode = '';
+    saveState();
+  }
+
+  const itemDiscount = state.promoApplied ? Math.round(subtotal * PROMO_DISCOUNT) : 0;
+  const estimatedShipping = state.shippingEstimate?.base ?? 0;
+  const shippingBase = state.shippingBase || estimatedShipping || 0;
+  const shippingDiscount = calculateShippingDiscount(shippingBase);
+  const shippingFinal = Math.max(0, shippingBase - shippingDiscount);
+  const grandTotal = Math.max(0, subtotal - itemDiscount + shippingFinal);
+
+  state.shippingDiscount = shippingDiscount;
+  state.shippingFinal = shippingFinal;
+
+  if (list) {
+    if (!state.cart.length) {
+      list.innerHTML = '';
+      if (empty) empty.classList.remove('hidden');
+    } else {
+      if (empty) empty.classList.add('hidden');
+      list.innerHTML = state.cart.map((item) => {
+        const source = item.type === 'food' ? foodMenu : drinkMenu;
+        const price = source[item.index]?.price || item.price || 0;
+        return `
+          <div class="cart-item">
+            <img src="${item.img}" alt="${escapeHTML(item.name)}" class="cart-item-img">
+            <div class="cart-item-body">
+              <div class="cart-item-top">
+                <div>
+                  <h4>${escapeHTML(item.name)}</h4>
+                  <p>${formatPrice(price)} × ${item.qty}</p>
+                </div>
+                <strong>${formatPrice(price * item.qty)}</strong>
+              </div>
+              <div class="cart-item-actions">
+                <button class="qty-mini" data-cart-minus="${item.type}:${item.index}">-</button>
+                <span>${item.qty}</span>
+                <button class="qty-mini" data-cart-plus="${item.type}:${item.index}">+</button>
+                <button class="qty-mini danger" data-cart-remove="${item.type}:${item.index}">Hapus</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
+  if (itemDiscountEl) itemDiscountEl.textContent = `-${formatPrice(itemDiscount)}`;
+  if (shippingBaseEl) shippingBaseEl.textContent = formatPrice(shippingBase);
+  if (shippingVoucherEl) shippingVoucherEl.textContent = `-${formatPrice(shippingDiscount)}`;
+  if (grandTotalEl) grandTotalEl.textContent = formatPrice(grandTotal);
+  if (promoBadge) promoBadge.textContent = state.promoApplied ? `Promo ${PROMO_CODE}` : 'Promo belum aktif';
+  if (shipVoucherText) shipVoucherText.textContent = state.shippingVoucher ? `Voucher aktif: ${state.shippingVoucher}` : 'Belum ada voucher ongkir';
+  if (shipVoucherBadge) shipVoucherBadge.textContent = state.shippingVoucher || 'Tidak ada';
+
+  document.querySelectorAll('[data-cart-minus]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tapFx(btn);
+      const [type, idx] = btn.dataset.cartMinus.split(':');
+      const i = findCartIndex(type, Number(idx));
+      if (i < 0) return;
+      state.cart[i].qty -= 1;
+      if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
+      saveState();
+      updateCartBadge();
+      renderCart();
+    });
+  });
+
+  document.querySelectorAll('[data-cart-plus]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tapFx(btn);
+      const [type, idx] = btn.dataset.cartPlus.split(':');
+      const i = findCartIndex(type, Number(idx));
+      if (i < 0) return;
+      state.cart[i].qty += 1;
+      saveState();
+      updateCartBadge();
+      renderCart();
+    });
+  });
+
+  document.querySelectorAll('[data-cart-remove]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tapFx(btn);
+      const [type, idx] = btn.dataset.cartRemove.split(':');
+      const i = findCartIndex(type, Number(idx));
+      if (i >= 0) state.cart.splice(i, 1);
+      saveState();
+      updateCartBadge();
+      renderCart();
+    });
+  });
+
+  updatePromoStatus();
+}
+
+async function getDeviceLocation() {
+  if (!navigator.geolocation) {
+    return { ...FALLBACK_COORD, accuracy: null, source: 'fallback' };
+  }
+
+  return new Promise((resolve) => {
+    const t = setTimeout(() => resolve({ ...FALLBACK_COORD, accuracy: null, source: 'fallback' }), 3000);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        clearTimeout(t);
+        resolve({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy || null,
+          source: 'gps'
+        });
+      },
+      () => {
+        clearTimeout(t);
+        resolve({ ...FALLBACK_COORD, accuracy: null, source: 'fallback' });
+      },
+      { enableHighAccuracy: true, timeout: 2500, maximumAge: 120000 }
+    );
+  });
+}
+
+function haversineKm(a, b) {
+  const R = 6371;
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+  const lat1 = (a.lat * Math.PI) / 180;
+  const lat2 = (b.lat * Math.PI) / 180;
+  const sinLat = Math.sin(dLat / 2);
+  const sinLng = Math.sin(dLng / 2);
+
+  const c = 2 * Math.atan2(
+    Math.sqrt(sinLat * sinLat + Math.cos(lat1) * Math.cos(lat2) * sinLng * sinLng),
+    Math.sqrt(1 - sinLat * sinLat - Math.cos(lat1) * Math.cos(lat2) * sinLng * sinLng)
+  );
+
+  return R * c;
+}
+
+function buildDriver() {
+  const first = driverFirstNames[Math.floor(Math.random() * driverFirstNames.length)];
+  const last = driverLastNames[Math.floor(Math.random() * driverLastNames.length)];
+  const bike = bikes[Math.floor(Math.random() * bikes.length)];
+  const plate = `B ${Math.floor(1000 + Math.random() * 9000)} ${String.fromCharCode(65 + Math.floor(Math.random() * 26))}${String.fromCharCode(65 + Math.floor(Math.random() * 26))}${String.fromCharCode(65 + Math.floor(Math.random() * 26))}`;
+  return { name: `${first} ${last}`, bike, plate };
+}
+
+function createFallbackRoute(start, end, steps = 180) {
+  const points = [];
+  const latDiff = end.lat - start.lat;
+  const lngDiff = end.lng - start.lng;
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const wave1 = Math.sin(t * Math.PI * 3) * 0.0018;
+    const wave2 = Math.cos(t * Math.PI * 4) * 0.0012;
+    points.push([
+      start.lat + latDiff * t + wave1,
+      start.lng + lngDiff * t + wave2
+    ]);
+  }
+
+  return points;
+}
+
+async function fetchRoute(start, end) {
+  try {
+    const url = `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${end.lng},${end.lat}?overview=full&geometries=geojson&steps=true`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('route failed');
+    const data = await res.json();
+    const route = data?.routes?.[0];
+    const coords = route?.geometry?.coordinates || [];
+    if (!coords.length) throw new Error('empty route');
+
+    return {
+      points: coords.map(([lng, lat]) => [lat, lng]),
+      distanceKm: (route.distance || haversineKm(start, end) * 1000) / 1000,
+      durationMs: clamp((route.duration || 0) * 1000, DELIVERY_MIN_DURATION, DELIVERY_MAX_DURATION)
+    };
+  } catch {
+    const distanceKm = haversineKm(start, end) * 1.35;
+    return {
+      points: createFallbackRoute(start, end, 180),
+      distanceKm,
+      durationMs: clamp(distanceKm * 14000, DELIVERY_MIN_DURATION, DELIVERY_MAX_DURATION)
+    };
+  }
+}
+
+function initLeafletMap(start, destination, points) {
+  const mapEl = el('delivery-map');
+  if (!mapEl || typeof L === 'undefined') return;
+
+  if (map) {
+    map.remove();
+    map = null;
+  }
+
+  mapEl.innerHTML = '';
+  map = L.map('delivery-map', { zoomControl: true, scrollWheelZoom: false });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CARTO'
+  }).addTo(map);
+
+  const restoIcon = L.divIcon({ className: '', html: '🍔', iconSize: [42, 42], iconAnchor: [21, 21] });
+  const homeIcon = L.divIcon({ className: '', html: '🏠', iconSize: [42, 42], iconAnchor: [21, 21] });
+  const courierIcon = L.divIcon({ className: '', html: '🛵', iconSize: [42, 42], iconAnchor: [21, 21] });
+
+  restoMarker = L.marker([start.lat, start.lng], { icon: restoIcon }).addTo(map);
+  homeMarker = L.marker([destination.lat, destination.lng], { icon: homeIcon }).addTo(map);
+  courierMarker = L.marker([start.lat, start.lng], { icon: courierIcon }).addTo(map);
+  routeLine = L.polyline(points, { color: '#ff8a1f', weight: 5, opacity: 0.95 }).addTo(map);
+
+  map.fitBounds(
+    L.latLngBounds([[start.lat, start.lng], [destination.lat, destination.lng]]),
+    { padding: [50, 50] }
+  );
+
+  setTimeout(() => map?.invalidateSize(), 100);
+}
+
+function setStepState(stage) {
+  const nodes = [el('delivery-step-0'), el('delivery-step-1'), el('delivery-step-2'), el('delivery-step-3')];
+  const stageIndex = stage === 'done' ? 3 : stage === 'delivery' ? 2 : stage === 'pickup' ? 1 : 0;
+
+  nodes.forEach((node, i) => {
+    if (!node) return;
+    node.classList.remove('active', 'done');
+    if (i < stageIndex) node.classList.add('done');
+    if (i === stageIndex) node.classList.add('active');
+    if (stage === 'done' && i <= 3) node.classList.add('done');
+  });
+}
+
+function setDeliveryStory(stage, driver) {
+  const noteEl = el('delivery-note');
+  if (!noteEl) return;
+
+  if (stage === 'cooking') {
+    noteEl.innerHTML = `<span class="story-emoji cooking-emoji">🍳</span><span class="story-copy">Pesanan sedang dimasak di resto. Wajan lagi bergoyang, tunggu sebentar ya.</span>`;
+  } else if (stage === 'pickup') {
+    noteEl.innerHTML = `<span class="story-emoji pickup-emoji">🛵</span><span class="story-copy">${escapeHTML(driver.name)} sedang mengambil pesanan dari resto.</span>`;
+  } else if (stage === 'delivery') {
+    noteEl.innerHTML = `<span class="story-emoji ride-emoji">📍</span><span class="story-copy">${escapeHTML(driver.name)} sedang menuju alamat kamu.</span>`;
+  } else if (stage === 'done') {
+    noteEl.innerHTML = `<span class="story-emoji ride-emoji">✅</span><span class="story-copy">Pesanan sudah sampai. Silakan kasih rating driver dan resto.</span>`;
+  }
+}
+
+function updateDeliveryUI({ stage, stageProgress, overallProgress, point, destination, driver, gps, routeProgress = 0 }) {
+  const distanceEl = el('delivery-distance');
+  const etaEl = el('delivery-eta');
+  const gpsTextEl = el('delivery-gps-text');
+  const statusEl = el('delivery-status-text');
+  const progressBar = el('delivery-progress-bar');
+  const countdownEl = el('cooking-countdown');
+
+  if (progressBar) progressBar.style.width = `${Math.min(100, Math.round(overallProgress * 100))}%`;
+
+  if (stage === 'cooking') {
+    const secondsLeft = Math.max(1, Math.ceil((1 - stageProgress) * (DELIVERY_COOKING_MS / 1000)));
+    if (distanceEl) distanceEl.textContent = 'Sedang dimasak';
+    if (etaEl) etaEl.textContent = `${secondsLeft} detik`;
+    if (countdownEl) countdownEl.textContent = secondsLeft;
+    if (gpsTextEl) gpsTextEl.textContent = gps.source === 'gps' ? `Lokasi kamu terbaca (${gps.accuracy ? `${Math.round(gps.accuracy)}m` : 'akurasi perangkat'})` : 'Perkiraan';
+    if (statusEl) statusEl.textContent = 'Pesanan sedang dimasak';
+    setDeliveryStory('cooking', driver);
+    setStepState('cooking');
+    return;
+  }
+
+  if (stage === 'pickup') {
+    if (distanceEl) distanceEl.textContent = 'Kurir ambil pesanan';
+    if (etaEl) etaEl.textContent = `1 detik`;
+    if (gpsTextEl) gpsTextEl.textContent = 'Menunggu kurir';
+    if (statusEl) statusEl.textContent = 'Kurir sedang mengambil pesanan';
+    setDeliveryStory('pickup', driver);
+    setStepState('pickup');
+    return;
+  }
+
+  if (stage === 'delivery') {
+    const distanceKm = point ? haversineKm({ lat: point[0], lng: point[1] }, destination) : haversineKm(RESTO_COORD, destination);
+    const remaining = Math.max(0, 1 - routeProgress);
+    const etaMinutes = Math.max(1, Math.round(distanceKm / 0.45 + remaining * 2.2));
+
+    if (distanceEl) distanceEl.textContent = `${distanceKm.toFixed(1)} km`;
+    if (etaEl) etaEl.textContent = `${etaMinutes} menit`;
+    if (gpsTextEl) gpsTextEl.textContent = gps.source === 'gps' ? `Aktif (${gps.accuracy ? `${Math.round(gps.accuracy)}m` : 'akurasi perangkat'})` : 'Perkiraan';
+    if (statusEl) statusEl.textContent = 'Sedang menuju lokasi';
+    setDeliveryStory('delivery', driver);
+    setStepState('delivery');
+    return;
+  }
+
+  if (stage === 'done') {
+    if (distanceEl) distanceEl.textContent = 'Selesai';
+    if (etaEl) etaEl.textContent = '0 menit';
+    if (gpsTextEl) gpsTextEl.textContent = gps.source === 'gps' ? 'GPS aktif' : 'Perkiraan';
+    if (statusEl) statusEl.textContent = 'Tiba di alamat tujuan';
+    setDeliveryStory('done', driver);
+    setStepState('done');
+  }
+}
+
+function getSelectedPaymentMethod() {
+  const checked = document.querySelector('input[name="payment-method"]:checked');
+  return checked ? checked.value : 'Cash';
+}
+
+function collectOrderDraft() {
+  const subtotal = getCartSubtotal();
+  const itemDiscount = getDiscountAmount();
+  const shippingBase = state.shippingBase || 0;
+  const shippingDiscount = calculateShippingDiscount(shippingBase);
+  const shippingFinal = Math.max(0, shippingBase - shippingDiscount);
+  const total = Math.max(0, subtotal - itemDiscount + shippingFinal);
+
+  const proofInput = el('payment-proof');
+  const proofFile = proofInput?.files?.[0] || null;
+
+  return {
+    items: state.cart.map((item) => ({ ...item })),
+    qty: state.cart.reduce((s, x) => s + x.qty, 0),
+    paymentMethod: getSelectedPaymentMethod(),
+    promoCode: state.promoApplied ? state.promoCode : '',
+    discountAmount: itemDiscount,
+    shippingVoucher: state.shippingVoucher,
+    shippingBase,
+    shippingDiscount,
+    shippingFinal,
+    proof: proofFile ? { name: proofFile.name, type: proofFile.type, size: proofFile.size } : null,
+    total
+  };
+}
+
+function finalizeDeliveredOrder(orderDraft, driver, gps) {
+  const order = {
+    id: Date.now(),
+    items: orderDraft.items,
+    itemLabel: orderDraft.items.map((i) => i.name).join(', '),
+    qty: orderDraft.qty,
+    paymentMethod: orderDraft.paymentMethod,
+    promoCode: orderDraft.promoCode,
+    discountAmount: orderDraft.discountAmount,
+    shippingVoucher: orderDraft.shippingVoucher,
+    shippingBase: orderDraft.shippingBase,
+    shippingDiscount: orderDraft.shippingDiscount,
+    shippingFinal: orderDraft.shippingFinal,
+    proof: orderDraft.proof,
+    total: orderDraft.total,
+    time: new Date().toLocaleString('id-ID'),
+    status: 'Selesai Diantarkan',
+    driverName: driver.name,
+    driverVehicle: driver.bike,
+    driverPlate: driver.plate,
+    gpsLabel: gps.source === 'gps' ? `GPS aktif (${gps.accuracy ? `${Math.round(gps.accuracy)}m` : 'akurasi perangkat'})` : 'Perkiraan lokasi',
+    location: `${gps.lat.toFixed(5)}, ${gps.lng.toFixed(5)}`,
+    review: null
+  };
+
+  state.orders.unshift(order);
+  state.reviewTargetId = order.id;
+  saveState();
+  renderHistory();
+  return order;
+}
+
+async function animatePhase(duration, tick) {
+  return new Promise((resolve) => {
+    const start = performance.now();
+
+    const step = (now) => {
+      if (!deliveryAnimationRunning) {
+        resolve();
+        return;
+      }
+
+      const p = clamp((now - start) / duration, 0, 1);
+      tick(p);
+
+      if (p >= 1) {
+        resolve();
+        return;
+      }
+
+      deliveryRAF = requestAnimationFrame(step);
+    };
+
+    deliveryRAF = requestAnimationFrame(step);
+  });
+}
+
+async function animateRidePhase(driver, gps) {
+  const route = deliveryRoute.length ? deliveryRoute : createFallbackRoute(RESTO_COORD, deliveryDestination, 180);
+  const rideDuration = deliveryDuration || clamp(haversineKm(RESTO_COORD, deliveryDestination) * 14000, DELIVERY_MIN_DURATION, DELIVERY_MAX_DURATION);
+
+  if (routeLine && route.length) {
+    routeLine.setLatLngs(route);
+  }
+
+  return new Promise((resolve) => {
+    const start = performance.now();
+    deliveryAnimationRunning = true;
+
+    const step = (now) => {
+      if (!deliveryAnimationRunning) {
+        resolve();
+        return;
+      }
+
+      const p = clamp((now - start) / rideDuration, 0, 1);
+      const idx = Math.min(route.length - 1, Math.floor(p * (route.length - 1)));
+      const point = route[idx] || route[route.length - 1];
+
+      if (courierMarker && point) courierMarker.setLatLng(point);
+      updateDeliveryUI({
+        stage: p >= 1 ? 'done' : 'delivery',
+        stageProgress: p,
+        overallProgress: 0.4 + p * 0.6,
+        point,
+        destination: deliveryDestination,
+        driver,
+        gps,
+        routeProgress: p
+      });
+
+      if (p >= 1) {
+        deliveryAnimationRunning = false;
+        resolve();
+        return;
+      }
+
+      deliveryRAF = requestAnimationFrame(step);
+    };
+
+    deliveryRAF = requestAnimationFrame(step);
+  });
+}
+
+async function startDelivery(orderDraft) {
+  if (!orderDraft.items.length) {
+    showToast('Cart masih kosong.', 'error');
+    return;
+  }
+
+  if (!state.loggedIn) {
+    openModal('auth-modal');
+    showToast('Login dulu sebelum checkout.', 'info');
+    return;
+  }
+
+  deliveryDriver = buildDriver();
+  openModal('delivery-modal');
+
+  const driverName = el('delivery-driver-name');
+  const driverVehicle = el('delivery-driver-vehicle');
+  const driverPlate = el('delivery-driver-plate');
+  const statusText = el('delivery-status-text');
+  const distanceText = el('delivery-distance');
+  const etaText = el('delivery-eta');
+  const gpsText = el('delivery-gps-text');
+  const progressBar = el('delivery-progress-bar');
+  const popup = el('cooking-popup');
+
+  if (driverName) driverName.textContent = deliveryDriver.name;
+  if (driverVehicle) driverVehicle.textContent = deliveryDriver.bike;
+  if (driverPlate) driverPlate.textContent = deliveryDriver.plate;
+  if (statusText) statusText.textContent = 'Mencari lokasi kamu...';
+  if (distanceText) distanceText.textContent = '-';
+  if (etaText) etaText.textContent = '-';
+  if (gpsText) gpsText.textContent = 'Membaca GPS...';
+  if (progressBar) progressBar.style.width = '0%';
+
+  const gps = await getDeviceLocation();
+  deliveryGps = gps;
+
+  const start = { lat: RESTO_COORD.lat, lng: RESTO_COORD.lng };
+  deliveryDestination = { lat: gps.lat, lng: gps.lng };
+
+  // BIAR DEMO ROUTING SELALU BERHASIL DAN GA GARIS LURUS:
+  // Kalo lokasi gps aslinya ngelebihin 20km dari Ciputat, 
+  // kita paksa ganti destinasinya ke fallback (daerah Pamulang/Tangsel)
+  if (haversineKm(start, deliveryDestination) > 20) {
+    deliveryDestination = { ...FALLBACK_COORD };
+    deliveryGps.source = 'fallback_forced';
+  }
+
+  deliveryRoute = createFallbackRoute(start, deliveryDestination, 180);
+  deliveryDuration = clamp(haversineKm(start, deliveryDestination) * 14000, DELIVERY_MIN_DURATION, DELIVERY_MAX_DURATION);
+
+  initLeafletMap(start, deliveryDestination, deliveryRoute);
+
+  const routePromise = fetchRoute(start, deliveryDestination)
+    .then((route) => {
+      if (route?.points?.length) {
+        deliveryRoute = route.points;
+        deliveryDuration = route.durationMs || deliveryDuration;
+        if (routeLine) routeLine.setLatLngs(deliveryRoute);
+        if (map && deliveryRoute.length) {
+          map.fitBounds(L.latLngBounds(deliveryRoute), { padding: [50, 50] });
+        }
+      }
+
+      const routeKm = route?.distanceKm || haversineKm(start, deliveryDestination);
+      state.shippingBase = estimateShippingByDistance(routeKm);
+      state.shippingDiscount = calculateShippingDiscount(state.shippingBase);
+      state.shippingFinal = Math.max(0, state.shippingBase - state.shippingDiscount);
+      state.shippingEstimate = { base: state.shippingBase, distanceKm: routeKm };
+      renderCart();
+
+      return route;
+    })
+    .catch(() => null);
+
+  deliveryAnimationRunning = true;
+  setStepState('cooking');
+  setDeliveryStory('cooking', deliveryDriver);
+
+  // MUNCULIN POPUP ANIMASI WAJAN
+  if (popup) popup.classList.remove('hidden');
+
+  await animatePhase(DELIVERY_COOKING_MS, (p) => {
+    updateDeliveryUI({
+      stage: 'cooking',
+      stageProgress: p,
+      overallProgress: p * 0.35,
+      point: deliveryRoute[0],
+      destination: deliveryDestination,
+      driver: deliveryDriver,
+      gps: deliveryGps,
+      routeProgress: 0
+    });
+  });
+
+  // TUTUP POPUP WAJAN SETELAH 10 DETIK
+  if (popup) popup.classList.add('hidden');
+
+  setDeliveryStory('pickup', deliveryDriver);
+
+  // DRIVER AMBIL 1 DETIK
+  await animatePhase(DELIVERY_PICKUP_MS, (p) => {
+    updateDeliveryUI({
+      stage: 'pickup',
+      stageProgress: p,
+      overallProgress: 0.35 + p * 0.05,
+      point: deliveryRoute[0],
+      destination: deliveryDestination,
+      driver: deliveryDriver,
+      gps: deliveryGps,
+      routeProgress: 0
+    });
+  });
+
+  await routePromise;
+  
+  // DRIVER MENUJU LOKASI
+  await animateRidePhase(deliveryDriver, deliveryGps);
+
+  const finalOrder = finalizeDeliveredOrder(orderDraft, deliveryDriver, deliveryGps);
+  closeModal('delivery-modal');
+
+  setTimeout(() => {
+    openReviewModal(finalOrder);
+    clearCart();
+  }, 1200);
+}
+
+function openCartModal() {
+  renderCart();
+  openModal('cart-modal');
+
+  const panel = el('cart-modal');
+  if (panel) {
+    panel.classList.add('modal-bounce');
+    setTimeout(() => panel.classList.remove('modal-bounce'), 300);
+  }
+
+  if (!state.shippingEstimate) {
+    const base = estimateShippingByDistance(3.2);
+    state.shippingBase = base;
+    state.shippingDiscount = calculateShippingDiscount(base);
+    state.shippingFinal = Math.max(0, base - state.shippingDiscount);
+    renderCart();
+  }
+}
+
+function clearCart() {
+  state.cart = [];
+  saveState();
+  updateCartBadge();
+  renderCart();
+}
+
+function openReceiptModal(order) {
+  const wrap = el('receipt-detail');
+  if (!wrap) return;
+
+  const itemList = Array.isArray(order.items)
+    ? order.items.map((x) => `${escapeHTML(x.name)} × ${x.qty}`).join('<br>')
+    : escapeHTML(order.itemLabel || '-');
+
+  const review = order.review ? `
+    <div class="history-item" style="margin-top:14px;">
+      <h4>Rating Tersimpan</h4>
+      <p>Restoran: ${'★'.repeat(order.review.restaurant)}${'☆'.repeat(5 - order.review.restaurant)}</p>
+      <p>Driver: ${'★'.repeat(order.review.driver)}${'☆'.repeat(5 - order.review.driver)}</p>
+      <p>Kesan: ${escapeHTML(order.review.issue)}</p>
+      <p>Catatan: ${escapeHTML(order.review.note || '-')}</p>
+    </div>` : '';
+
+  wrap.innerHTML = `
+    <div class="history-item">
+      <h4>Pesanan #${order.id}</h4>
+      <p><strong>Item:</strong><br>${itemList}</p>
+      <p><strong>Total item:</strong> ${order.qty}</p>
+      <p><strong>Total bayar:</strong> ${formatPrice(order.total)}</p>
+      <p><strong>Metode bayar:</strong> ${escapeHTML(order.paymentMethod)}</p>
+      <p><strong>Promo:</strong> ${order.promoCode ? escapeHTML(order.promoCode) : '-'}</p>
+      <p><strong>Diskon item:</strong> ${formatPrice(order.discountAmount || 0)}</p>
+      <p><strong>Voucher ongkir:</strong> ${order.shippingVoucher || '-'}</p>
+      <p><strong>Ongkir awal:</strong> ${formatPrice(order.shippingBase || 0)}</p>
+      <p><strong>Diskon ongkir:</strong> ${formatPrice(order.shippingDiscount || 0)}</p>
+      <p><strong>Ongkir final:</strong> ${formatPrice(order.shippingFinal || 0)}</p>
+      <p><strong>Bukti pembayaran:</strong> ${order.proof?.name ? escapeHTML(order.proof.name) : '-'}</p>
+      <p><strong>Kurir:</strong> ${escapeHTML(order.driverName)} • ${escapeHTML(order.driverVehicle)} • ${escapeHTML(order.driverPlate)}</p>
+      <p><strong>Waktu:</strong> ${escapeHTML(order.time)}</p>
+      <p><strong>Status:</strong> ${escapeHTML(order.status)}</p>
+      <p><strong>Lokasi:</strong> ${escapeHTML(order.location)}</p>
+      <p><strong>GPS:</strong> ${escapeHTML(order.gpsLabel)}</p>
+      ${review}
+    </div>`;
+
+  openModal('receipt-modal');
+}
+
+function renderHistory() {
+  const wrap = el('history-list');
+  if (!wrap) return;
+
+  if (!state.orders.length) {
+    wrap.innerHTML = `<div class="history-item"><h4>Belum ada riwayat</h4><p>Pesanan yang selesai akan muncul di sini.</p></div>`;
+    return;
+  }
+
+  wrap.innerHTML = state.orders.map((order) => {
+    const reviewLabel = order.review ? `Sudah diberi rating (${order.review.restaurant}/5 & ${order.review.driver}/5)` : 'Belum diberi rating';
+    return `
+      <div class="history-item">
+        <h4>${escapeHTML(order.itemLabel || 'Pesanan')}</h4>
+        <p>Jumlah: ${order.qty} • Total: ${formatPrice(order.total)}</p>
+        <p>Kurir: ${escapeHTML(order.driverName)} • ${escapeHTML(order.driverPlate)}</p>
+        <p>Waktu: ${escapeHTML(order.time)}</p>
+        <p>Status: ${escapeHTML(order.status)} • ${escapeHTML(reviewLabel)}</p>
+        <button class="btn btn-soft" data-receipt-id="${order.id}">Lihat Kuitansi</button>
+      </div>`;
+  }).join('');
+
+  document.querySelectorAll('[data-receipt-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tapFx(btn);
+      const id = Number(btn.dataset.receiptId);
+      const order = state.orders.find((o) => o.id === id);
+      if (order) openReceiptModal(order);
+    });
+  });
+}
+
+function renderReviewStars() {
+  ['restaurant', 'driver'].forEach((key) => {
+    const wrap = el(`${key}-rating-stars`);
+    const text = el(`${key}-rating-text`);
+    if (!wrap) return;
+
+    wrap.innerHTML = Array.from({ length: 5 }, (_, i) => {
+      const value = i + 1;
+      const active = state.reviewDraft[key] >= value ? 'active' : '';
+      return `<button type="button" class="star-btn ${active}" data-rating-type="${key}" data-rating-value="${value}">★</button>`;
+    }).join('');
+
+    if (text) text.textContent = state.reviewDraft[key] > 0 ? `${state.reviewDraft[key]}/5` : 'Belum dinilai.';
+  });
+
+  document.querySelectorAll('[data-rating-type]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tapFx(btn);
+      const key = btn.dataset.ratingType;
+      const value = Number(btn.dataset.ratingValue);
+      state.reviewDraft[key] = value;
+      renderReviewStars();
+    });
+  });
+}
+
+function openReviewModal(order) {
+  state.reviewDraft = { restaurant: 0, driver: 0 };
+
+  const summary = el('review-summary');
+  if (summary) {
+    summary.innerHTML = `
+      <h4>${escapeHTML(order.itemLabel || 'Pesanan')}</h4>
+      <p>Kurir: ${escapeHTML(order.driverName)} • ${escapeHTML(order.driverPlate)}</p>
+      <p>Total: ${formatPrice(order.total)} • Status: ${escapeHTML(order.status)}</p>`;
+  }
+
+  const issue = el('review-issue');
+  const note = el('review-note');
+  if (issue) issue.value = 'Pesanan lengkap dan enak';
+  if (note) note.value = '';
+
+  renderReviewStars();
+  openModal('review-modal');
+}
+
+function submitReview() {
+  if (!state.reviewTargetId) {
+    showToast('Data order tidak ditemukan.', 'error');
+    return;
+  }
+
+  if (state.reviewDraft.restaurant < 1 || state.reviewDraft.driver < 1) {
+    showToast('Beri rating restoran dan driver dulu.', 'error');
+    return;
+  }
+
+  const order = state.orders.find((o) => o.id === state.reviewTargetId);
+  if (!order) {
+    showToast('Order tidak ditemukan.', 'error');
+    return;
+  }
+
+  order.review = {
+    restaurant: state.reviewDraft.restaurant,
+    driver: state.reviewDraft.driver,
+    issue: el('review-issue')?.value || 'Pesanan lengkap dan enak',
+    note: el('review-note')?.value.trim() || '',
+    time: new Date().toLocaleString('id-ID')
+  };
+
+  saveState();
+  renderHistory();
+  closeModal('review-modal');
+  showToast('Rating berhasil dikirim.', 'success');
+  state.reviewTargetId = null;
+}
+
+function setupEvents() {
+  el('auth-btn')?.addEventListener('click', () => {
+    const btn = el('auth-btn');
+    tapFx(btn);
+    if (state.loggedIn) logout();
+    else openModal('auth-modal');
+  });
+
+  el('open-login-from-hero')?.addEventListener('click', () => openModal('auth-modal'));
+  el('close-auth')?.addEventListener('click', () => closeModal('auth-modal'));
+  el('login-submit')?.addEventListener('click', login);
+
+  el('cart-btn')?.addEventListener('click', () => {
+    tapFx(el('cart-btn'));
+    openCartModal();
+  });
+
+  el('close-cart')?.addEventListener('click', () => closeModal('cart-modal'));
+
+  el('history-link')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (!state.loggedIn) return openModal('auth-modal');
+    renderHistory();
+    openModal('history-modal');
+  });
+
+  el('close-history')?.addEventListener('click', () => closeModal('history-modal'));
+  el('close-history-btn')?.addEventListener('click', () => closeModal('history-modal'));
+  el('close-receipt')?.addEventListener('click', () => closeModal('receipt-modal'));
+  el('close-receipt-btn')?.addEventListener('click', () => closeModal('receipt-modal'));
+  el('close-review')?.addEventListener('click', () => closeModal('review-modal'));
+  el('submit-review-btn')?.addEventListener('click', submitReview);
+
+  el('apply-promo-btn')?.addEventListener('click', () => {
+    tapFx(el('apply-promo-btn'));
+    applyPromoCode();
+  });
+
+  el('apply-ship-voucher-btn')?.addEventListener('click', () => {
+    tapFx(el('apply-ship-voucher-btn'));
+    applyShippingVoucher(el('ship-voucher-code')?.value || '');
+  });
+
+  el('checkout-btn')?.addEventListener('click', async () => {
+    const btn = el('checkout-btn');
+    tapFx(btn);
+
+    const draft = collectOrderDraft();
+    if (!draft.items.length) {
+      showToast('Cart masih kosong.', 'error');
+      return;
+    }
+
+    if (draft.paymentMethod === 'QRIS' && !draft.proof) {
+      showToast('Upload bukti pembayaran dulu untuk QRIS.', 'error');
+      return;
+    }
+
+    closeModal('cart-modal');
+    await startDelivery(draft);
+  });
+
+  el('clear-cart-btn')?.addEventListener('click', () => {
+    tapFx(el('clear-cart-btn'));
+    clearCart();
+  });
+
+  el('payment-proof')?.addEventListener('change', () => {
+    const proofName = el('proof-name');
+    const file = el('payment-proof')?.files?.[0];
+    if (proofName) proofName.textContent = file ? file.name : 'Belum ada file dipilih.';
+  });
+
+  document.querySelectorAll('input[name="payment-method"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      const qrisBox = el('qris-box');
+      if (!qrisBox) return;
+      qrisBox.classList.toggle('hidden', !(radio.value === 'QRIS' && radio.checked));
+    });
+  });
+
+  document.querySelectorAll('.modal').forEach((modal) => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('show');
+      const stillOpen = document.querySelector('.modal.show');
+      if (!stillOpen) document.body.classList.remove('modal-open');
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal.show').forEach((m) => m.classList.remove('show'));
+      document.body.classList.remove('modal-open');
+      deliveryAnimationRunning = false;
+      if (deliveryRAF) cancelAnimationFrame(deliveryRAF);
+    }
+  });
+
+  document.querySelectorAll('[data-ship-voucher]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tapFx(btn);
+      const code = btn.dataset.shipVoucher || '';
+      const input = el('ship-voucher-code');
+      if (input) input.value = code;
+      applyShippingVoucher(code);
+    });
+  });
+}
+
+function init() {
+  updateAuthUI();
+  updateCartBadge();
+  renderMenu();
+  renderRatings();
+  renderHistory();
+  setupEvents();
+
+  const qrisImage = el('qris-image');
+  if (qrisImage) qrisImage.src = qrisDummy;
+
+  const historyLink = el('history-link');
+  if (historyLink && !state.loggedIn) historyLink.classList.add('hidden');
+
+  const shipVoucherText = el('ship-voucher-text');
+  if (shipVoucherText) {
+    shipVoucherText.textContent = state.shippingVoucher ? `Voucher aktif: ${state.shippingVoucher}` : 'Belum ada voucher ongkir';
+  }
+
+  if (state.promoApplied) updatePromoStatus();
+  renderCart();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
